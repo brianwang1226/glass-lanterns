@@ -66,6 +66,18 @@ function drawUpTo(state, side) {
   }
 }
 
+// One tiebreak policy everywhere a duel can end with both sides at or
+// below 0 life (double KO, sudden-death burn, the round-12 backstop):
+// higher remaining life, then more lanterns, then the player — the
+// challenger keeps the light on a dead heat. Lanes in a round resolve
+// as one exchange, so a double KO is settled by this, not lane order.
+function duelWinner(state) {
+  const [you, keeper] = state.sides;
+  if (you.life !== keeper.life) return you.life > keeper.life ? PLAYER : KEEPER;
+  if (you.lanterns !== keeper.lanterns) return you.lanterns > keeper.lanterns ? PLAYER : KEEPER;
+  return PLAYER;
+}
+
 export function startRound(state) {
   state.round += 1;
   state.leader = state.round % 2 === 1 ? PLAYER : KEEPER;
@@ -87,7 +99,7 @@ export function startRound(state) {
     state.sides[KEEPER].life -= 2;
     state.log.push('Sudden death: the table burns both duelists for 2.');
     if (state.sides[PLAYER].life <= 0 || state.sides[KEEPER].life <= 0) {
-      state.winner = state.sides[PLAYER].life > state.sides[KEEPER].life ? PLAYER : KEEPER;
+      state.winner = duelWinner(state);
       state.winReason = state.winner === PLAYER
         ? 'Sudden death burned the Keeper\'s last lantern out.'
         : 'Sudden death burned your last lantern out.';
@@ -181,7 +193,7 @@ export function finishRound(state) {
   }
   const [you, keeper] = state.sides;
   if (you.life <= 0 || keeper.life <= 0) {
-    state.winner = you.life > keeper.life ? PLAYER : KEEPER;
+    state.winner = duelWinner(state);
     state.winReason = state.winner === PLAYER
       ? 'The Keeper\'s last lantern went dark.'
       : 'Your last lantern went dark.';
@@ -198,7 +210,7 @@ export function finishRound(state) {
   }
   if (state.round >= FINAL_ROUND + 4) {
     // Absolute backstop so a duel can never run forever.
-    state.winner = you.life >= keeper.life ? PLAYER : KEEPER;
+    state.winner = duelWinner(state);
     state.winReason = 'The glass table cooled, and the brighter side kept the light.';
     state.phase = 'over';
     return state;
