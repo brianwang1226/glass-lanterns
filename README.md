@@ -31,7 +31,9 @@ Lane power is the card values plus bonuses, all shown on the table:
 Win a lane to take its lantern; the loser takes damage equal to the margin
 (capped at 6, plus Flare burn). Reduce Sable from 38 life to 0, or hold
 more lanterns after round 8. Tied lanterns go to sudden death, where the
-table burns both duelists every round.
+table burns both duelists every round. If both duelists fall in the same
+exchange, the one with more life left wins; dead even on life and
+lanterns, the challenger keeps the light.
 
 Sable reads your open hand: she flips lanes you lead, rides the wind, pairs
 suits and refuses to waste a Flare on a lane already won. Pick her wits on
